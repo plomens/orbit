@@ -1,0 +1,310 @@
+html{background:linear-gradient(180deg,#0a0c14 0%,#0d1220 100%);min-height:100%}
+/* Unbolt shared web UI kit — the PolyQon APK's card language, extracted verbatim
+   on 2026-11-25 so every program renders the same surface instead of a lookalike. */
+:root{
+  --bg:#0a0c14; --panel:#131a2c; --border:#36415c; --text:#f2f5ff; --dim:#9aa6c3;
+  --accent:#6f8cff; --green:#4ade80; --gold:#ffc46b; --purple:#b083ff; --cyan:#22d3ee;
+  --r-md:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:var(--text);
+     font:14px/1.45 "Inter",system-ui,sans-serif;
+ /* desktop frame: gutters and bottom clearance grow with the window */
+     padding:clamp(20px,2.2vw,40px) clamp(20px,2.6vw,56px)
+             calc(clamp(24px,2.2vw,40px) + 144px)}
+/* wide enough for a desktop grid, never a phone-width ribbon */
+.wrap{max-width:min(1500px,94vw);margin:0 auto}
+/* PolyQon-sized portrait cells: the 158-184px card, never a landscape strip */
+.hub-grid{display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(clamp(158px,12vw,184px),1fr));
+  gap:clamp(12px,1.1vw,20px);margin:0 0 8px}
+.hub-sub-head{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font:700 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.hub-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 10px;align-items:center;margin:12px 0 6px}
+/* --- layout: grid + section headers (same values as the PolyQon page) ----- */
+.hub-grid{display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(clamp(158px,12vw,184px),1fr));
+  gap:clamp(12px,1.1vw,20px)}
+.hub-sub-head{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;
+  font:700 10px/1 "Inter";letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.hub-sub-head::after{content:"";flex:1;height:1px;background:var(--border);opacity:.6}
+.rows .row{display:flex;gap:14px;align-items:center;padding:11px 12px;
+  border-bottom:1px solid rgba(54,65,92,.35)}
+.rows .row:last-child{border-bottom:0}
+.rows .row .k{width:34%;color:var(--dim);font-size:clamp(12px,.9vw,14px)}
+.rows .row .v{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:clamp(12px,.9vw,14px);color:var(--text)}
+
+/* --- card: the PolyQon APK's own card, ported verbatim ---------------------
+   Source: PolyQon/source-apk/apk/assets/index.html, the ".hub-card" module
+   tile block: 14px radius, accent rim at 36%, radial accent wash over the
+   dark vertical fill, a 22px accent backglow, the ::after sheen and the
+   :active press. Orbit's markup names the icon chip .ico and the meta line
+   .meta, so those two selectors are the only rename. One definition, no
+   overrides. */
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+     -webkit-user-select:none;user-select:none}
+.hub-card{
+  --card-accent: var(--tab-accent, var(--blue));
+  --card-accent-soft: color-mix(in srgb, var(--card-accent) 22%, transparent);
+  position:relative; overflow:hidden;
+  display:flex; flex-direction:column; gap:4px; padding:14px; border-radius:14px;
+  color:var(--text); font:inherit; text-align:left; cursor:pointer;
+  border:1px solid color-mix(in srgb, var(--card-accent) 36%, var(--border));
+  background:
+    radial-gradient(120% 105% at 12% 0%, var(--card-accent-soft), transparent 62%),
+    linear-gradient(180deg, rgba(26,31,48,.96), rgba(14,18,30,.96));
+  box-shadow: 0 12px 28px rgba(0,0,0,.32), 0 0 22px var(--card-accent-soft);
+  transition: transform .14s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.hub-card::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(135deg, color-mix(in srgb, var(--card-accent) 11%, transparent), transparent 58%);
+}
+.hub-card:active{
+  transform:scale(.985);
+  border-color:color-mix(in srgb, var(--card-accent) 72%, var(--border));
+  box-shadow:0 8px 20px rgba(0,0,0,.36), 0 0 30px var(--card-accent-soft);
+}
+.hub-card b{font-size:14px;font-weight:700;color:var(--text)}
+/* Button labels nested in a card keep their own colour (the APK's markup has
+   no buttons inside cards; Orbit's action rows do). */
+.hub-card span:not(.btn span){font-size:12px;color:var(--dim);line-height:1.35}
+.hub-card .ico{
+  display:flex;align-items:center;justify-content:center;width:34px;height:34px;
+  border-radius:10px;margin-bottom:4px;font-size:20px;line-height:1;
+  background:color-mix(in srgb, var(--card-accent) 17%, transparent);
+  color:var(--card-accent); border:0;
+}
+.hub-card .ico svg{width:19px;height:19px}
+.hub-card .meta{
+  margin-top:auto; padding-top:10px;
+  font:700 10px/1.2 var(--mono); letter-spacing:.1em; text-transform:uppercase;
+  color:color-mix(in srgb, var(--card-accent) 52%, var(--muted));
+}
+
+/* --- smoothness pass: transform/opacity only where the eye reads motion --- */
+#view{contain:layout style}
+
+/* --- satisfaction pass: a little overshoot, never a wobble ------------------ */
+@keyframes cardIn{
+  0%   { opacity: 0; transform: translate3d(0,12px,0) scale(.985); }
+  62%  { opacity: 1; transform: translate3d(0,-2px,0) scale(1.006); }
+  100% { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+}
+
+
+
+/* --- backdrop life: three drifting glows + two occasional streaks ----------
+   Everything animates transform/opacity only, sits behind the content and
+   costs nothing per frame on the compositor. Disabled for reduced motion. */
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg .glow{position:absolute;border-radius:50%;opacity:.22}
+.bg .g1{width:46vw;height:46vw;left:-8vw;top:-10vw;background:radial-gradient(circle,#6f8cff 0%,rgba(111,140,255,.35) 28%,transparent 62%)}
+.bg .g2{width:40vw;height:40vw;right:-10vw;top:22vh;background:radial-gradient(circle,#b083ff 0%,rgba(176,131,255,.30) 26%,transparent 60%)}
+.bg .g3{width:52vw;height:52vw;left:24vw;bottom:-24vw;background:radial-gradient(circle,#4ade80 0%,rgba(74,222,128,.28) 26%,transparent 60%);
+        opacity:.10}
+@keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}
+                  50%{transform:translate3d(6vw,4vh,0) scale(1.08)}}
+@keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1.05)}
+                  50%{transform:translate3d(-5vw,-5vh,0) scale(1)}}
+@keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}
+                  50%{transform:translate3d(-4vw,-3vh,0) scale(1.06)}}
+
+.bg .streak{position:absolute;height:1px;width:28vw;
+  background:linear-gradient(90deg,transparent,rgba(111,140,255,.55),transparent);
+  transform:translate3d(-40vw,0,0) rotate(-18deg);opacity:0;will-change:transform,opacity}
+.bg .s1{display:none}
+.bg .s2{display:none}
+@keyframes shoot{
+  0%,88%{opacity:0;transform:translate3d(-40vw,0,0) rotate(-18deg)}
+  90%{opacity:.9}
+  97%{opacity:.9;transform:translate3d(115vw,0,0) rotate(-18deg)}
+  98%,100%{opacity:0;transform:translate3d(115vw,0,0) rotate(-18deg)}
+}
+.wrap,header,.dock{position:relative;z-index:1}
+@media (prefers-reduced-motion: reduce){.bg{display:none}}
+
+/* Shared motion: spring, GPU-only. No blur, no layout-affecting properties. */
+@keyframes kitCardIn {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.card {
+  animation: kitCardIn .18s ease-out both;
+}
+.dock button { transition: transform .14s ease-out, background-color .16s ease-out; }
+.dock button:active { transform: scale(.96); }
+/* No permanent #view layer promotion: a page-tall texture costs GPU memory and
+   scroll bandwidth (removed 2026-12-28 perf pass). The page-enter animation
+   promotes itself only while it runs. */
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+}
+
+/* Keyboard focus: every interactive element gets a visible, GPU-safe ring. */
+button:focus-visible, .hub-card:focus-visible, .card:focus-visible,
+input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--dock, var(--accent)) 85%, white);
+  outline-offset: 2px;
+}
+
+
+/* Info-tab cards (Licence, Safety, About) are direct children of the view;
+   keep a proper 12px rhythm instead of touching edges. */
+#view > .hub-card + .hub-card { margin-top:12px; }
+
+/* ---------------------------------------------------------------------------
+   Family buttons (2026-11-27). Hub carried these inline in its own page, so
+   Orbit and RootForge rendered raw white browser buttons: no kit-wide .btn
+   existed. One definition now, used by every kit app.
+   Base = filled accent (the primary action); .ghost = outlined secondary.
+   ------------------------------------------------------------------------- */
+.btn{min-height:42px;border-radius:999px;padding:0 22px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:600 14px/1 Inter,system-ui,sans-serif;font-family:inherit;cursor:pointer;
+  background:var(--accent);color:var(--on-primary,#1a0b06);
+  border:1px solid var(--accent);
+  transition:filter .16s ease,background-color .16s ease,transform .16s ease}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--text);border-color:#36415C}
+.btn.ghost:hover{background:rgba(255,255,255,.06);filter:none}
+.btn.primary{background:var(--accent);color:var(--on-primary,#1a0b06);border-color:var(--accent)}
+.btn.danger{background:#FF6A3D;border-color:#FF6A3D;color:#1a0b06}
+@media (prefers-reduced-motion:reduce){
+  .btn{transition:none}
+  .btn:active{transform:none}
+}
+
+/* ---------------------------------------------------------------------------
+   Unbolt Manager APK parity: the dock, top bar, chips and
+   buttons follow UnboltManagerApp.kt ManagerDock / ManagerTopBar / family
+   chips. Manager geometry is dp, so every number below is px = dp.
+   ------------------------------------------------------------------------- */
+
+/* ManagerTopBar: surface #131A2C, 34 dp U mark (accent@14% fill, @28% rim),
+   gradient wordmark, right chips (28 dp root pill, 44 dp 12 dp-radius chips),
+   hairline divider. Compact under 430 dp drops the "Unbolt " prefix and tightens
+   the row to 12/8 dp, matching the folded cover header. */
+.suite-topbar{position:relative;z-index:2;width:100%;margin:0 0 14px;
+  background:#131A2C;border-bottom:1px solid rgba(54,65,92,.6);
+  padding-top:env(safe-area-inset-top,0px)}
+.suite-toprow{display:flex;align-items:center;gap:12px;
+  max-width:1320px;margin:0 auto;padding:8px 18px}
+.u-mark{display:grid;place-items:center;flex:0 0 auto;width:34px;height:34px;
+  border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);
+  color:var(--accent);font:700 16px/1.2 Inter,system-ui,sans-serif}
+.suite-title{flex:1 1 auto;min-width:0;display:flex;align-items:center}
+.suite-wm{display:block;min-width:0;max-width:100%;white-space:nowrap;
+  font:700 20px/1.18 Inter,system-ui,sans-serif;letter-spacing:.2px;color:#F2F5FF;
+  overflow:hidden;text-overflow:ellipsis}
+.wm-grad{background:linear-gradient(90deg,var(--accent),var(--accent-2,#8f6fff));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.head-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.pill{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 11px;
+  border-radius:999px;box-sizing:border-box;white-space:nowrap;
+  font:600 11px/1 Inter,system-ui,sans-serif;
+  color:#FF8A8A;background:rgba(255,106,61,.12);border:1px solid #FF6A3D}
+.pill .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#FF6A3D}
+.pill.on{color:#7CE38B;background:rgba(48,209,88,.12);border-color:#3787FF}
+.pill.on .dot{background:#30D158;animation:rootDot 1.8s ease-in-out infinite alternate}
+/* opacity only: a background-color keyframe repainted the header every frame */
+@keyframes rootDot{from{opacity:1}to{opacity:.45}}
+.updatepill{cursor:pointer;color:var(--gold);
+  border-color:color-mix(in srgb,var(--gold) 55%,transparent);
+  background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;
+  box-sizing:border-box;border-radius:12px;border:1px solid #36415C;
+  background:rgba(255,255,255,.06);color:#E9EEFF;
+  font:700 20px/1 Inter,system-ui,sans-serif;cursor:pointer;
+  transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn:active{transform:scale(.94)}
+.suite-tabsbar{max-width:1320px;margin:0 auto;padding:0 18px}
+.suite-tabsbar .tabs{margin:0;border-bottom:0;padding:2px 0 10px}
+@media (max-width:480px){
+  .suite-toprow{padding:8px 8px 8px 10px;gap:8px}
+  .head-actions{gap:6px}
+  .head-actions .pill{padding:0 8px;gap:6px}
+  .wm-u{display:none}
+  .suite-wm{font-size:18px;letter-spacing:0}
+  .suite-tabsbar{padding:0 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pill.on .dot{animation:none}
+  .iconbtn{transition:none}
+  .iconbtn:active{transform:none}
+}
+
+/* ManagerDock (UnboltManagerApp.kt): 66 dp bar = 6 dp padding + 54 dp, radius
+   20 dp, fill lerp(surface, dockAccent, .16), 1 dp accent@55% rim, elevation
+   14 dp shadow tinted accent@20%/26%. Inner items 16 dp radius, 21 dp icon,
+   10 sp/14 sp SemiBold label, colour by POSITION ramp (#4F7DFF, #B183FF,
+   #22D3EE, #4ADE80, #FFC46B), selected at full strength, sliding 16 dp pill
+   (accent@14% fill, accent@62% rim). No gradients, no glow wash. */
+.dock{
+  --dock:var(--accent);
+  position:fixed;left:50%;right:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
+  width:min(700px,calc(100% - 24px));height:66px;box-sizing:border-box;
+  display:flex;align-items:stretch;gap:2px;padding:6px;
+  border-radius:20px;
+  background:color-mix(in srgb,var(--dock) 16%,#131A2C);
+  border:1px solid color-mix(in srgb,var(--dock) 55%,transparent);
+  box-shadow:0 12px 22px -6px color-mix(in srgb,var(--dock) 20%,transparent),
+             0 4px 12px color-mix(in srgb,var(--dock) 26%,transparent);
+  z-index:5;overflow:visible;
+  transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.dock button{
+  position:relative;z-index:1;flex:1 1 0;min-width:0;height:52px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  margin:0;padding:6px 2px;border:0;border-radius:16px;background:transparent;
+  color:color-mix(in srgb,var(--cell,var(--accent)) 82%,transparent);
+  font:600 10px/14px Inter,system-ui,sans-serif;cursor:pointer;
+  transition:color .16s ease,background-color .16s ease;
+}
+.dock button.on{color:var(--cell,var(--accent))}
+.dock button .di{display:flex;width:21px;height:21px;align-items:center;justify-content:center;flex:0 0 auto}
+.dock button .di svg{width:21px;height:21px;display:block}
+.dock button .dl{display:block;max-width:100%;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:10px;line-height:14px;font-weight:600}
+.dock button:active{background:color-mix(in srgb,var(--cell,var(--accent)) 10%,transparent)}
+.dock .pill-track{z-index:0;pointer-events:none;position:absolute;top:6px;bottom:6px;left:0;
+  width:0;border-radius:16px;
+  background:color-mix(in srgb,var(--dock) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--dock) 62%,transparent);
+  box-shadow:none;will-change:transform;
+  transition:transform .28s cubic-bezier(.3,1.02,.4,1),width .16s ease}
+@media (max-width:640px){
+  .dock{width:calc(100% - 24px);bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){
+  .dock,.dock .pill-track,.dock button{transition:none}
+}
+
+/* Scrollbars + native controls : the kit pages scroll and the
+   browser default is a white bar and white inputs on a dark app. */
+html{color-scheme:dark}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2a3550;border-radius:8px;
+  border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#3a4a70;background-clip:content-box}
+
+/* Shared appearance-screen controls (Hub + RootForge Appearance tabs). */
+.rf-setting{display:flex;align-items:center;gap:12px;min-height:48px}
+.rf-setting .lbl{font:600 12px system-ui,sans-serif;color:var(--dim);flex:1 1 auto}
+.accents{display:flex;gap:8px;flex-wrap:wrap}
+.accent-dot{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer}
+.accent-dot.on,.accent-dot[aria-pressed="true"]{outline:2px solid var(--text);outline-offset:2px}
+.theme-card{cursor:pointer;text-align:left;color:var(--text)}
+.theme-card .hc-ico{width:34px;height:34px;border-radius:10px}
+.theme-card b{font:700 14px/1.25 system-ui,sans-serif}
+.rf-setting input[type="range"]{min-height:44px;flex:1 1 140px;accent-color:var(--accent)}
+.rf-setting output{font:600 12px "DejaVu Sans Mono",monospace;color:var(--gold);min-width:48px;text-align:right}
+
+/* The hidden attribute must beat class display rules (a .pill{display:inline-flex}
+   kept an empty outline on screen). */
+[hidden] { display: none !important; }

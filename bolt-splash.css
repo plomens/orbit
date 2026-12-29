@@ -1,0 +1,308 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026, Unbolt Inc. */
+
+/* Unbolt launch splash — the family startup lockup (spec v13), the same design
+ * Unbolt Home paints in BoltSplashView.kt: near-black veil with a soft radial
+ * stage, the bolt inside a thin accent rim ring that traces on, the UNBOLT
+ * wordmark, the product line under it, a 42 px accent rule, the caption and a
+ * 120 px progress bar that fills. Every size is px, so the lockup is identical
+ * at any density.
+ *
+ * Timeline, total 1400 ms:
+ *   0     glow in, bolt rises and pops (220 ms)
+ *   180   rim ring traces on, 160 ms
+ *   440   UNBOLT letters, 18 ms apart, 160 ms each
+ *   640   POLYQON
+ *   720   accent rule draws out from the centre, 220 ms
+ *   780   caption
+ *   860   progress track, 160 ms
+ *   900   progress fill, 320 ms (done at 1220)
+ *   1220  fade out, 180 ms (gone at 1400)
+ *
+ * The overlay is removed by bolt-splash.js (3200 ms fallback). Reduced motion
+ * shows the finished lockup immediately and cuts at 200 ms, as on Home.
+ */
+
+#unbolt-bolt-splash {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 99999;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* family veil: #010208 with the stage wash at 42 % of the short edge */
+  background: #010208;
+  background:
+    radial-gradient(120% 120% at 50% 42%,
+      color-mix(in srgb, var(--accent) 12%, #0a101e) 0%,
+      #010208 62%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-theme="light"] #unbolt-bolt-splash {
+  background: #f2f2f7;
+  background:
+    radial-gradient(120% 120% at 50% 42%,
+      color-mix(in srgb, var(--accent) 9%, #ffffff) 0%,
+      #f2f2f7 62%);
+}
+
+#unbolt-bolt-splash .pq-lockup {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ── bolt in the rim ring ────────────────────────────────────────────────── */
+
+#unbolt-bolt-splash .pq-boltwrap {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  margin-bottom: 20px;
+}
+
+#unbolt-bolt-splash .pq-bloom {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 280px;
+  height: 280px;
+  margin: -140px 0 0 -140px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(.84);
+  background: radial-gradient(circle at 50% 50%,
+    color-mix(in srgb, var(--accent) 30%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 12%, transparent) 38%,
+    transparent 70%);
+  will-change: transform, opacity;
+  contain: paint;
+}
+
+#unbolt-bolt-splash .pq-ring {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 116px;
+  height: 116px;
+  opacity: 0;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 358.2;
+  stroke-dashoffset: 358.2;
+}
+
+#unbolt-bolt-splash .pq-bolt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  display: block;
+  overflow: visible;
+  opacity: 0;
+  transform: translateY(18px) scale(.55);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 55%, transparent));
+  will-change: transform, opacity;
+}
+
+#unbolt-bolt-splash .pq-bolt path {
+  fill: var(--accent);
+  stroke: none;
+}
+
+/* ── wordmark, product, rule, caption, progress ──────────────────────────── */
+
+#unbolt-bolt-splash .pq-word {
+  font: 700 26px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-right: -.22em; /* cancel the trailing letter-space so the word is centred */
+}
+
+#unbolt-bolt-splash .pq-word span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(10px) scale(.6);
+  will-change: transform, opacity;
+}
+
+#unbolt-bolt-splash .pq-name {
+  margin-top: 10px;
+  font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: .30em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-right: -.30em;
+  opacity: 0;
+  transform: translateY(10px);
+  will-change: transform, opacity;
+}
+
+#unbolt-bolt-splash .pq-rule {
+  width: 42px;
+  height: 3px;
+  margin-top: 16px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+#unbolt-bolt-splash .pq-caption {
+  margin-top: 12px;
+  font: 600 10px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-right: -.22em;
+  opacity: 0;
+  transform: translateY(6px);
+  will-change: transform, opacity;
+}
+
+#unbolt-bolt-splash .pq-progress {
+  position: relative;
+  width: 120px;
+  height: 2px;
+  margin-top: 16px;
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+#unbolt-bolt-splash .pq-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, .55);
+  opacity: 0;
+}
+
+:root[data-theme="light"] #unbolt-bolt-splash .pq-track {
+  background: rgba(0, 0, 0, .14);
+}
+
+#unbolt-bolt-splash .pq-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  border-radius: 1px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: var(--accent);
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--accent) 0%, transparent) 0%,
+      var(--accent) 55%,
+      color-mix(in srgb, var(--accent) 70%, #ffffff) 100%);
+  will-change: transform;
+}
+
+/* ── timeline ────────────────────────────────────────────────────────────── */
+
+#unbolt-bolt-splash {
+  animation: pqp-out 180ms cubic-bezier(.65, 0, .35, 1) 1220ms forwards;
+}
+@keyframes pqp-out { to { opacity: 0; visibility: hidden; } }
+
+#unbolt-bolt-splash .pq-bloom {
+  animation: pqp-bloom 420ms cubic-bezier(.33, 1, .68, 1) 0ms forwards;
+}
+@keyframes pqp-bloom {
+  from { opacity: 0; transform: scale(.84); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+#unbolt-bolt-splash .pq-bolt {
+  animation: pqp-bolt 220ms cubic-bezier(.3, 1.5, .5, 1) 0ms forwards;
+}
+@keyframes pqp-bolt {
+  from { opacity: 0; transform: translateY(18px) scale(.55); }
+  to   { opacity: 1; transform: translateY(0)   scale(1); }
+}
+
+#unbolt-bolt-splash .pq-ring {
+  animation: pqp-ring-draw 160ms cubic-bezier(.33, 1, .68, 1) 180ms forwards,
+             pqp-ring-in 110ms ease-out 180ms forwards;
+}
+@keyframes pqp-ring-draw { to { stroke-dashoffset: 0; } }
+@keyframes pqp-ring-in { from { opacity: 0; } to { opacity: 1; } }
+
+#unbolt-bolt-splash .pq-word span {
+  animation: pqp-letter 160ms cubic-bezier(.3, 1.72, .5, 1) 440ms forwards;
+}
+#unbolt-bolt-splash .pq-word span:nth-child(2) { animation-delay: 458ms; }
+#unbolt-bolt-splash .pq-word span:nth-child(3) { animation-delay: 476ms; }
+#unbolt-bolt-splash .pq-word span:nth-child(4) { animation-delay: 494ms; }
+#unbolt-bolt-splash .pq-word span:nth-child(5) { animation-delay: 512ms; }
+#unbolt-bolt-splash .pq-word span:nth-child(6) { animation-delay: 530ms; }
+@keyframes pqp-letter {
+  from { opacity: 0; transform: translateY(10px) scale(.6); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+#unbolt-bolt-splash .pq-name {
+  animation: pqp-name 260ms cubic-bezier(.33, 1, .68, 1) 640ms forwards;
+}
+@keyframes pqp-name {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+#unbolt-bolt-splash .pq-rule {
+  animation: pqp-rule 220ms cubic-bezier(.33, 1, .68, 1) 720ms forwards;
+}
+@keyframes pqp-rule {
+  from { opacity: 0; transform: scaleX(0); }
+  to   { opacity: 1; transform: scaleX(1); }
+}
+
+#unbolt-bolt-splash .pq-caption {
+  animation: pqp-caption 180ms ease-out 780ms forwards;
+}
+@keyframes pqp-caption {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+#unbolt-bolt-splash .pq-track {
+  animation: pqp-track 160ms ease-out 860ms forwards;
+}
+@keyframes pqp-track { from { opacity: 0; } to { opacity: .55; } }
+
+#unbolt-bolt-splash .pq-fill {
+  animation: pqp-fill 320ms cubic-bezier(.65, 0, .35, 1) 900ms forwards;
+}
+@keyframes pqp-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Reduced motion, Home's reduced profile: the finished lockup is painted at
+   once — no motion, no stagger — it holds 200 ms and leaves on one 120 ms fade. */
+@media (prefers-reduced-motion: reduce) {
+  #unbolt-bolt-splash * { animation: none !important; }
+  #unbolt-bolt-splash .pq-bloom { opacity: 1; transform: none; }
+  #unbolt-bolt-splash .pq-bolt { opacity: 1; transform: none; }
+  #unbolt-bolt-splash .pq-ring { opacity: 1; stroke-dashoffset: 0; }
+  #unbolt-bolt-splash .pq-word span { opacity: 1; transform: none; }
+  #unbolt-bolt-splash .pq-name,
+  #unbolt-bolt-splash .pq-caption { opacity: 1; transform: none; }
+  #unbolt-bolt-splash .pq-rule { opacity: 1; transform: none; }
+  #unbolt-bolt-splash .pq-track { opacity: .55; }
+  #unbolt-bolt-splash .pq-fill { transform: none; }
+  #unbolt-bolt-splash { animation: pqp-out 120ms ease-out 200ms forwards !important; }
+}

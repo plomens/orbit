@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en" data-dark-only="1"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit</title>
+<link rel="stylesheet" href="../bolt-splash.css">
+<style>/* the family splash is always the Unbolt blue */
+#unbolt-bolt-splash{--accent:#6F8CFF}</style>
+<link rel="stylesheet" href="../ui.css">
+<style id="forge-theme">
+/* Orbit — the firmware workbench. Cool near-black with blue/cyan accents; the
+   palette is the app's identity and everything else follows the shared kit. */
+:root{
+  --bg:#07080d; --bg-2:#0b0c12;
+  --panel:rgba(19,18,24,.92); --panel-2:rgba(24,22,30,.94);
+  --line:rgba(255,255,255,.08); --line-hot:rgba(111,140,255,.45);
+  --text:#f6f1ed; --dim:#b6adb7; --muted:#8b8597;
+  --ember:#b083ff; --ember-2:#8f6fff; --gold:#ffc24d; --green:#6fe08a;
+  --cyan:#5ee7ff; --violet:#b083ff; --blue:#6f8cff;
+  --accent:var(--ember); --accent-2:var(--ember-2);
+  --rf-radius:18px; --rf-density:1;
+  --mono:'JetBrains Mono','DejaVu Sans Mono',monospace;
+  --on-primary:#1a0b06;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto;scrollbar-gutter:stable}
+body{
+  margin:0;min-height:100vh;padding:0 clamp(14px,3vw,40px) calc(102px + env(safe-area-inset-bottom, 0px));color:var(--text);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font:500 14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(1100px 620px at 12% -12%, rgba(111,140,255,.09), transparent 60%),
+    radial-gradient(900px 560px at 92% 4%, rgba(111,140,255,.10), transparent 58%),
+    radial-gradient(1000px 720px at 50% 118%, rgba(176,131,255,.08), transparent 62%),
+    linear-gradient(180deg,#0b0b11 0%, #07080d 56%, #050608 100%);
+}
+body:before{ /* heat fissures, calmed — soft gradient falloff, no filter: a full-screen
+  blur layer cost ~15% of the frame budget on every scroll */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.13;
+  background:
+    linear-gradient(115deg, transparent 45.6%, rgba(111,140,255,.10) 46.3%, rgba(111,140,255,.34) 47%, rgba(176,131,255,.30) 47.4%, rgba(176,131,255,.10) 47.8%, transparent 48.5%),
+    linear-gradient(63deg, transparent 60.6%, rgba(111,140,255,.08) 61.3%, rgba(111,140,255,.24) 62%, rgba(176,131,255,.24) 62.3%, rgba(176,131,255,.08) 62.8%, transparent 63.5%),
+    linear-gradient(152deg, transparent 73.6%, rgba(111,140,255,.06) 74.3%, rgba(111,140,255,.20) 75%, rgba(111,140,255,.06) 75.4%, transparent 76.2%);
+}
+body:after{content:"";position:fixed;inset:-20% -10%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 28% 82%, rgba(111,140,255,.13), transparent 46%),
+             radial-gradient(circle at 74% 66%, rgba(176,131,255,.09), transparent 44%)}
+@keyframes forge-breathe{from{opacity:.55}to{opacity:.92}}
+.wrap,nav{position:relative;z-index:1}
+.wrap{max-width:1320px;margin:0 auto;padding-top:14px}
+
+/* ---- header ------------------------------------------------------------ */
+/* ---- top sub-tab strip ------------------------------------------------- */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px 6px;
+  scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs[hidden]{display:none}
+.tab{flex:0 0 auto;height:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;
+  background:transparent;color:var(--muted);font:600 12px Inter,system-ui,sans-serif;
+  cursor:pointer;white-space:nowrap;transition:.15s}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.tab.on{color:#1a0b06;background:linear-gradient(180deg,var(--gold),#ffab2e);
+  border-color:transparent;box-shadow:0 6px 18px -8px rgba(176,131,255,.9)}
+
+/* ---- page -------------------------------------------------------------- */
+h1{font-size:clamp(24px,3.2vw,32px);line-height:1.15;margin:2px 0 6px;letter-spacing:-.02em;
+  color:#f2f5ff;text-shadow:0 1px 0 rgba(0,0,0,.5),0 0 28px rgba(138,150,255,.16)}
+.sub{color:var(--dim);font-size:14px;margin:0 0 18px;max-width:76ch}
+.hub-sub-head{display:flex;align-items:center;gap:10px;margin:22px 2px 10px;
+  font:700 11.5px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  color:#cdbfba;border-left:2px solid var(--gold);padding:6px 0 6px 10px}
+.hub-sub-head::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-hot),transparent)}
+
+/* cards: the surface is defined once, in ui.css (the PolyQon APK port) */
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(190px,16vw,260px),1fr));
+  gap:12px}
+button.hub-card{cursor:pointer}
+
+/* status strip */
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{min-height:104px;padding:14px}
+.stat .hc-count{font:700 9.5px/1.2 var(--mono);letter-spacing:.13em;text-transform:uppercase;
+  color:var(--muted)}
+.stat b{font:700 15px/1.3 Inter,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat .ico{width:28px;height:28px;border-radius:9px}
+.stat .ico svg{width:15px;height:15px}
+
+/* key/value rows */
+.rows{display:flex;flex-direction:column}
+.rows .row{display:grid;grid-template-columns:minmax(120px,34%) 1fr;gap:14px;
+  padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.05)}
+.rows .row:last-child{border-bottom:0}
+.rows .k{color:var(--muted);font-size:12.5px}
+.rows .v{color:#ffe8dd;font-size:13px;overflow-wrap:anywhere}
+.rows .v.mono{font-family:var(--mono);font-size:12px}
+
+/* panel card */
+.panel{padding:14px 16px}
+.panel > .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.panel > .head b{font:700 13.5px Inter,system-ui,sans-serif}
+
+/* action bar (button styling lives in ui.css: Manager pill buttons) */
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}
+.btn svg{width:16px;height:16px}
+
+/* hero / health */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.ring{--p:0;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--ring,var(--green)) calc(var(--p)*1%),rgba(255,255,255,.07) 0);
+  position:relative}
+.ring:after{content:"";position:absolute;inset:9px;border-radius:50%;background:#0d0c12}
+.ring b{position:relative;z-index:1;font:800 26px Inter,system-ui,sans-serif}
+.ring span{position:relative;z-index:1;display:block;text-align:center;font:600 9px var(--mono);
+  letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.hero .title{font:800 20px Inter,system-ui,sans-serif}
+.hero .desc{color:var(--dim);font-size:13px;margin-top:4px;max-width:60ch}
+
+/* status rows with hints */
+.status-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+  padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.status-row:last-child{border-bottom:0}
+.status-row .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);box-shadow:0 0 8px currentColor}
+.status-row .lbl{font-weight:600;font-size:13px}
+.status-row .hint{color:var(--muted);font-size:11.5px;line-height:1.45}
+.status-row .val{font:700 12px var(--mono);color:var(--dim)}
+
+/* empty */
+.empty{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px 18px;
+  border:1px dashed var(--line);border-radius:var(--rf-radius);background:rgba(14,13,18,.6)}
+.empty b{font-size:13.5px}
+.empty .s{color:var(--dim);font-size:12.5px;max-width:70ch}
+
+/* terminal */
+.term{display:flex;flex-direction:column;gap:8px}
+.term textarea{width:100%;min-height:74px;resize:vertical;border-radius:12px;padding:12px;
+  background:#0b0a10;border:1px solid var(--line);color:#ffe8dd;font:12px/1.5 var(--mono)}
+.term pre{margin:0;padding:12px;border-radius:12px;background:#0b0a10;border:1px solid var(--line);
+  color:#c9f7d2;font:12px/1.5 var(--mono);white-space:pre-wrap;max-height:320px;overflow:auto}
+
+/* accent dots keep a 44px hit target */
+.accent-dot{width:44px;height:44px;border-radius:50%}
+.accents{gap:10px}
+
+/* theme swatches */
+.swatch{display:block;width:100%;height:32px;border-radius:10px;margin-bottom:2px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 22px -12px currentColor}
+select{border:1px solid var(--line);background:#15131b;color:var(--text);border-radius:10px;
+  min-height:44px;padding:8px 10px;font:600 12px Inter,system-ui,sans-serif}
+input[type=range]{accent-color:var(--ember);height:44px}
+body.compact .hub-card{padding:12px}
+body.compact .hub-grid{gap:9px}
+body.compact .rows .row{padding:6px 2px}
+
+/* health ring colours */
+.green{color:var(--green)}.gold{color:var(--gold)}.ember{color:var(--ember)}
+.cyan{color:var(--cyan)}.violet{color:var(--violet)}.blue{color:var(--blue)}.muted{color:var(--muted)}
+
+/* ---- overlays ---------------------------------------------------------- */
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:start center;
+  padding:12vh 16px 16px;background:rgba(4,4,8,.84)}
+.overlay[hidden]{display:none}
+.palette{width:min(640px,100%);border-radius:18px;background:#131118;border:1px solid var(--line-hot);
+  box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.palette input{width:100%;border:0;outline:0;padding:17px 18px;background:transparent;
+  color:var(--text);font:600 15px Inter,system-ui,sans-serif}
+.palette .results{max-height:52vh;overflow:auto;border-top:1px solid var(--line)}
+.palette .item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:11px 16px;
+  border:0;background:transparent;color:var(--text);text-align:left;cursor:pointer;
+  font:600 13px Inter,system-ui,sans-serif}
+.palette .item .path{color:var(--muted);font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-left:auto}
+.palette .item:hover,.palette .item.on{background:rgba(176,131,255,.1)}
+.palette .item svg{width:16px;height:16px;color:var(--gold)}
+.palette .empty{padding:16px;color:var(--muted);font-size:12.5px}
+.sheet{width:min(560px,100%);border-radius:18px;background:#131118;border:1px solid var(--line);
+  box-shadow:0 30px 80px rgba(0,0,0,.6);padding:22px}
+.sheet h2{margin:0 0 8px;font:800 19px Inter,system-ui,sans-serif}
+.sheet p{color:var(--dim);font-size:13px;line-height:1.6;margin:0 0 10px}
+.sheet .keys{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:12px 0 16px;font-size:12.5px}
+.sheet .keys kbd{font:600 11px var(--mono);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--gold)}
+.sheet .keys span{color:var(--dim)}
+.sheet .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:98px;transform:translate(-50%,12px);z-index:30;
+  padding:10px 16px;border-radius:12px;background:#1a171f;border:1px solid var(--line-hot);
+  color:var(--text);font:600 12.5px Inter,system-ui,sans-serif;opacity:0;pointer-events:none;
+  transition:opacity .16s ease,transform .3s cubic-bezier(.2,1.45,.4,1);max-width:min(560px,90vw)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{border-color:rgba(111,224,138,.5)}
+
+/* ---- responsive -------------------------------------------------------- */
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  body{padding:0 12px calc(100px + env(safe-area-inset-bottom, 0px))}
+  .hero{grid-template-columns:1fr;justify-items:start}
+  .rows .row{grid-template-columns:1fr}
+  .rows .k{font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  body:after{animation:none}
+ *{scroll-behavior:auto!important}
+}
+::selection{background:#a33a12;color:#fff0e8}
+
+/* Tutorial uses Orbit's cyan -> violet language and the kit's glass surface. */
+.orbit-tut .tut-card{border:1px solid transparent !important;
+  background:linear-gradient(135deg,rgba(94,231,255,.09),rgba(176,131,255,.11)) padding-box,
+             linear-gradient(rgba(14,14,22,.97),rgba(14,14,22,.97)) padding-box,
+             linear-gradient(135deg,#5ee7ff,#b083ff) border-box !important;
+  border-radius:20px !important;box-shadow:0 28px 70px -24px rgba(94,231,255,.45) !important}
+.orbit-tut #otCount{color:#5ee7ff;font-weight:800}
+
+/* Suite appearance: light/dark and a live preview, shared by all kit apps. */
+.pq-preview{display:flex;gap:12px;align-items:center;padding:14px;
+  border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));
+  border-radius:var(--rf-radius,18px);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,transparent),transparent)}
+.pq-preview .ico{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent);font-size:18px}
+.pq-preview b{font:700 14px Inter,system-ui,sans-serif;color:var(--text)}
+html[data-theme="light"]{--bg:#f4f6fb;--panel:#fff;--text:#141824;--dim:#4a5266;--border:#d6dbe8;--panel-high:#e9edf6}
+html[data-theme="light"] body{background:var(--bg);color:var(--text)}
+</style>
+<style id="forge-polish">
+/* — Orbit shell: gradient dock, spring motion, compositor-only
+   transitions. Everything here animates transform/opacity, never layout. */
+:root{--grad:linear-gradient(135deg,#6f8cff 0%,#8fa6ff 38%,#b083ff 100%)}
+
+/* ---- cards: PolyQon APK surface lives in ui.css; motion only here ------ */
+.hub-card{contain:content}
+
+/* ---- tabs + page motion ----------------------------------------------- */
+.tab{transition:color .18s,background .18s,box-shadow .18s}
+.tab:hover{background:rgba(255,255,255,.06)}
+.tab.on{background:var(--grad);color:#1a0b06;
+  box-shadow:0 10px 24px -10px rgba(176,131,255,.85)}
+#view{will-change:transform,opacity}
+/* One transition for every page and every direction: a quick, clean fade,
+   the same in every direction (Hub dock style - the pill carries the motion). */
+#view.page-in,#view.page-anim,#view.page-back{
+  animation:forge-page-enter .18s ease-out both}
+@keyframes forge-page-enter{from{opacity:0}to{opacity:1}}
+#view h1:focus{outline:none}
+.hub-sub-head{background:linear-gradient(90deg,rgba(111,140,255,.10),transparent 60%);
+  border-radius:0 8px 8px 0}
+
+@media (prefers-reduced-motion:reduce){
+  .dock:before{animation:none}
+  .hub-card,#view.page-in{animation:none !important}
+  .hub-card,.btn,.tab,.dock button,.dock .pill-track{transition:none !important}
+}
+</style>
+<style id="orbit-engine">
+/* Firmware workbench */
+.or-form{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 10px}
+.or-field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px;
+  font:600 11px Inter,system-ui,sans-serif;color:var(--muted)}
+.or-field input,.or-field textarea{padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+  background:#0d0c13;color:var(--text);font:600 13px Inter,system-ui,sans-serif;min-height:46px}
+.or-field textarea{resize:vertical;font-family:var(--mono);font-size:12px;line-height:1.5}
+.or-field input:focus,.or-field textarea:focus{outline:none;border-color:var(--line-hot);box-shadow:0 0 0 3px rgba(111,140,255,.18)}
+.or-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;margin:8px 0 12px}
+.or-check{display:flex;align-items:center;gap:8px;font:600 11.5px Inter,system-ui,sans-serif;color:var(--dim)}
+.or-check i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.or-check i.ok{background:var(--green);box-shadow:0 0 9px color-mix(in srgb,var(--green) 70%,transparent)}
+.or-check i.wait{background:var(--gold)}
+.or-status{min-height:18px;margin:2px 0 4px}
+.or-log{margin:0;padding:12px;border-radius:12px;background:#0b0a10;border:1px solid var(--line);
+  color:#c9f7d2;font:12px/1.5 var(--mono);white-space:pre-wrap;max-height:240px;overflow:auto}
+.or-builds{display:flex;flex-direction:column}
+.or-build{padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.05)}
+.or-build:last-child{border-bottom:0}
+.or-build-top{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+.or-build b{font:650 13px Inter,system-ui,sans-serif;color:var(--text);word-break:break-all;min-width:0}
+.or-build .sz{flex:0 0 auto;font:700 11px var(--mono);color:var(--gold)}
+.or-build .sha{display:block;margin-top:4px;font:11px/1.4 var(--mono);color:var(--muted);word-break:break-all}
+.or-progress{height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin:8px 0 10px}
+.or-progress>div{height:100%;width:100%;transform:scaleX(0);transform-origin:left center;background:var(--grad);border-radius:999px;transition:transform .3s ease;will-change:transform}
+/* Tutorial modal */
+.orbit-tut{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px}
+.orbit-tut[hidden]{display:none}
+.ot-backdrop{position:absolute;inset:0;background:rgba(4,4,10,.86)}
+.ot-panel{position:relative;width:min(540px,100%);padding:22px;border-radius:20px;
+  border:1px solid var(--line-hot);background:linear-gradient(180deg,rgba(19,22,36,.99),rgba(8,9,15,.99));
+  box-shadow:0 30px 80px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:14px}
+.ot-head{display:flex;align-items:center;gap:10px}
+.ot-head b{flex:1;font:800 17px Inter,system-ui,sans-serif;color:var(--text)}
+.ot-head span{font:600 11px var(--mono);color:var(--muted)}
+.ot-head button{border:0;background:transparent;color:var(--dim);font:600 22px/1 system-ui,sans-serif;cursor:pointer;width:44px;height:44px;border-radius:10px}
+.ot-body b{display:block;font:700 17px Inter,system-ui,sans-serif;color:var(--text);margin-bottom:8px}
+.ot-body p{margin:0;font:500 13px/1.65 Inter,system-ui,sans-serif;color:var(--dim)}
+.ot-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.orbit-tut:not([hidden]) .ot-backdrop{animation:ot-fade .24s ease-out both}
+.orbit-tut:not([hidden]) .ot-panel{animation:ot-pop .34s cubic-bezier(.22,.9,.28,1) both}
+.ot-body.step-in{animation:ot-step .28s cubic-bezier(.22,.9,.28,1) both}
+@keyframes ot-pop{from{opacity:0;transform:translate3d(0,16px,0) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ot-fade{from{opacity:0}to{opacity:1}}
+@keyframes ot-step{from{opacity:0;transform:translate3d(10px,0,0)}to{opacity:1;transform:none}}
+</style>
+<link rel="stylesheet" href="/__kit__/suite-shell.css"><style id="nav-fluidity">
+
+/* The sub-tab strip gets the same sliding pill as the dock. */
+.tabs{position:relative}
+.tab-pill{position:absolute;left:0;top:0;border-radius:999px;background:var(--grad);
+  opacity:0;z-index:0;pointer-events:none;
+  transition:transform .26s cubic-bezier(.22,.9,.28,1),width .26s cubic-bezier(.22,.9,.28,1),
+    height .26s cubic-bezier(.22,.9,.28,1),opacity .15s ease-out}
+.tabs .tab{position:relative;z-index:1}
+.tabs .tab.on{background:transparent}
+/* Flash the card a palette jump landed on. */
+.hub-flash{outline:2px solid var(--accent);outline-offset:6px;border-radius:14px}
+
+
+@media (prefers-reduced-motion:reduce){
+  #view.page-in,#view.page-anim,#view.page-back,.hub-card{animation:none !important}
+  .orbit-tut .ot-backdrop,.orbit-tut .ot-panel,.ot-body.step-in{animation:none !important}
+  .tab-pill{transition:none}
+}
+/* Firmware target diff (inside the page's style blocks — no nested <style>). */
+.or-diff{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font:12.5px/1.4 var(--mono)}
+.or-diff:last-child{border-bottom:0}
+.or-diff .k{flex:0 0 64px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
+.or-diff .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
+.or-diff .arrow{color:var(--dim)}
+.or-diff .v.new{color:var(--text)}
+.or-diff .tag{margin-left:auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.or-diff.diff .tag{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.or-diff.same .tag{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+
+/* UI pass 3.3.122: page measures, sub-headings, archive/file actions, steps. */
+#view[data-screen="more"]{max-width:980px}
+#view h2{font-size:clamp(19px,2.2vw,23px);line-height:1.2;margin:22px 0 4px;letter-spacing:-.015em;color:#f2f5ff}
+#view h2:focus{outline:none}
+#view .sub + h2{margin-top:14px}
+.or-hint{font-size:12px;margin:0;color:var(--dim)}
+.or-steps{margin:2px 0 4px}
+.or-steps summary{cursor:pointer;color:var(--dim);font-size:12.5px;margin:2px 0 6px}
+.or-tut-row{padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+.or-tut-row:last-child{border-bottom:0}
+.or-tut-row b{display:block;font:700 13px Inter,system-ui,sans-serif;color:var(--text);margin-bottom:3px}
+.or-tut-row .s{display:block;color:var(--dim);font-size:12px;line-height:1.45}
+.or-copy{margin-top:8px;padding:5px 10px;font-size:11px}
+.pq-preview .s{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.pq-preview{margin-bottom:16px}
+
+/* ---- 3.3.180 UI polish: navigation + card feel ------------------------- */
+.tabs{padding:6px 4px 12px;gap:6px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{height:40px;padding:0 15px;font-weight:600}
+.tab.on{color:#160c05;background:linear-gradient(180deg,#ffd479,var(--gold));box-shadow:0 8px 20px -10px rgba(111,140,255,.95)}
+@media (hover:hover){
+  .hub-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--card-accent) 62%,var(--border));box-shadow:0 16px 34px rgba(0,0,0,.4),0 0 28px var(--card-accent-soft)}
+}
+.hub-grid{gap:14px}
+.hub-card{padding:15px;border-radius:16px}
+.actions .btn{font-weight:600}
+@media (max-width:720px){
+  .wrap{padding-left:0;padding-right:0}
+  .hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hub-card{padding:12px;border-radius:14px}
+  .hub-card b{font-size:13.5px}
+  .hub-card .ico{width:30px;height:30px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  .tab{flex:0 0 auto;scroll-snap-align:start;height:38px;padding:0 13px}
+  h1{font-size:26px}
+  .actions .btn{flex:1 1 auto;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div id="unbolt-bolt-splash" aria-hidden="true">
+  <div class="pq-lockup">
+    <div class="pq-boltwrap">
+      <div class="pq-bloom"></div>
+      <svg class="pq-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57"/></svg>
+      <svg class="pq-bolt" viewBox="0 0 128 128" aria-hidden="true">
+        <path d="M76 6 L32 66 L58 66 L52 122 L96 62 L70 62 Z"/>
+      </svg>
+    </div>
+    <div class="pq-word"><span>U</span><span>N</span><span>B</span><span>O</span><span>L</span><span>T</span></div>
+    <div class="pq-name">Orbit</div>
+    <div class="pq-rule"></div>
+    <div class="pq-caption">Unbolt One Suite</div>
+    <div class="pq-progress"><div class="pq-track"></div><div class="pq-fill"></div></div>
+  </div>
+</div>
+<script src="../bolt-splash.js"></script>
+
+<header class="suite-topbar">
+  <div class="suite-toprow">
+    <span class="u-mark" aria-hidden="true">U</span>
+    <div class="suite-title"><span class="suite-wm"><span class="wm-u">Unbolt </span><span class="wm-grad">Orbit</span></span></div>
+    <div class="head-actions">
+      <button class="pill updatepill" id="updateChip" hidden></button>
+      <span class="pill rootpill" id="link" title="Phone connection"><span class="dot"></span><span id="linkText">No phone</span></span>
+      <button class="iconbtn" id="searchBtn" aria-label="Search" title="Search (Ctrl+K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button class="iconbtn helpbtn" id="helpBtn" aria-label="Help (?)" title="Help (?)">?</button>
+    </div>
+  </div>
+  <div class="suite-tabsbar"><nav class="tabs" id="tabs" aria-label="Sections" hidden></nav></div>
+</header>
+<div class="wrap">
+  <main id="view"></main>
+</div>
+<nav class="dock" id="dock" aria-label="Main"></nav>
+
+<div class="overlay" id="paletteOverlay" hidden>
+  <div class="palette" role="dialog" aria-label="Search">
+    <input id="paletteInput" type="text" placeholder="Search screens and actions…" autocomplete="off" spellcheck="false">
+    <div class="results" id="paletteResults"></div>
+  </div>
+</div>
+
+<div class="overlay" id="helpOverlay" hidden>
+  <div class="sheet" role="dialog" aria-label="Help">
+    <h2>Getting around Orbit</h2>
+    <p>Everything is grouped into five places: the dock takes you anywhere, and the row of tabs under the header (on More) switches sections. The top strip shows the connection state, Ctrl+K search, recent activity and the Theme toggle.</p>
+    <div class="keys">
+      <kbd>Ctrl K</kbd><span>Search every screen and action</span>
+      <kbd>1 – 5</kbd><span>Jump to a destination</span>
+      <kbd>?</kbd><span>This help</span>
+      <kbd>Alt ←</kbd><span>Back</span>
+      <kbd>Ctrl ⇧ P</kbd><span>Phone-width preview</span>
+      <kbd>Esc</kbd><span>Close</span>
+    </div>
+    <p>Nothing destructive runs without a confirmation. Every value is read from the connected phone; the app never writes silently.</p>
+    <div class="foot"><button class="btn primary" id="helpClose">Got it</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="dialogOverlay" hidden>
+  <div class="sheet" role="alertdialog" aria-label="Confirm">
+    <h2 id="dialogTitle">Confirm</h2>
+    <p id="dialogBody"></p>
+    <div class="foot">
+      <button class="btn ghost" id="dialogNo">Cancel</button>
+      <button class="btn danger" id="dialogYes">Continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="orbit-tut" id="orbitTutorial" hidden>
+  <div class="ot-backdrop" data-tut-close></div>
+  <div class="ot-panel" role="dialog" aria-modal="true" aria-label="Orbit tutorial">
+    <div class="ot-head"><b>Orbit tutorial</b><span id="otCount"></span>
+      <button type="button" id="otClose" aria-label="Close tutorial">×</button></div>
+    <div class="ot-body"><b id="otStepTitle"></b><p id="otStepText"></p></div>
+    <div class="ot-foot"><button type="button" class="btn ghost" id="otBack">Back</button>
+      <button type="button" class="btn ghost" id="otSkip">Skip</button>
+      <button type="button" class="btn primary" id="otNext">Next</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script>
+window.addEventListener("load", function () {
+  if (!window.qt || !qt.webChannelTransport) return;
+  new QWebChannel(qt.webChannelTransport, function (channel) {
+    window.unbolt = channel.objects.unbolt;
+    window.dispatchEvent(new Event("unbolt-ready"));
+  });
+});
+</script>
+<script src="/__kit__/suite-presets.js"></script>
+<script src="/__kit__/suite-motion.js"></script>
+<script src="app.js"></script>
+<script src="/__kit__/suite-shell.js"></script></body></html>

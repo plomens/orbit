@@ -1,0 +1,58 @@
+# Build the Windows installer on GitHub-hosted runners and submit it to
+# SignPath for signing. Requires an approved SignPath Foundation subscription
+# and the repository secrets/values described in SIGNING.md.
+name: Sign Windows installer
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install PySide6 pyinstaller
+          choco install nsis --no-progress -y
+      - name: Generate version resources
+        working-directory: orbit-web
+        run: python gen_version.py
+      - name: Build the application
+        working-directory: orbit-web
+        run: python -m PyInstaller --noconfirm --clean orbit-web-onedir.spec
+      - name: Build the installer
+        working-directory: orbit-web
+        run: '& "C:\Program Files (x86)\NSIS\makensis.exe" orbit-setup.nsi'
+      - name: Upload the unsigned installer
+        id: upload-unsigned-artifact
+        uses: actions/upload-artifact@v4
+        with:
+          path: orbit-web/Orbit-setup.exe
+          archive: false
+      - name: Submit the signing request
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORGANIZATION_ID }}'
+          project-slug: 'orbit'
+          signing-policy-slug: 'release-signing'
+          artifact-configuration-slug: 'orbit-setup-pe'
+          github-artifact-id: '${{ steps.upload-unsigned-artifact.outputs.artifact-id }}'
+          wait-for-completion: true
+          output-artifact-directory: 'signed'
+          skip-decompress: true
+      - name: Keep the signed installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orbit-setup-signed
+          path: signed/Orbit-setup.exe
